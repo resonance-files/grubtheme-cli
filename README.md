@@ -14,6 +14,28 @@ GRUB,
 sem a necessidade de carregar um sistema operacional completo ou modificar o gerenciador de inicialização (bootloader)
 instalado em sua máquina.
 
+* [Features](#features)
+* [Instalação](#instalação)
+    * [Dependências necessárias](#dependências-necessárias)
+        * [Linux](#linux)
+        * [Windows](#windows)
+* [Quick Start](#quick-start)
+* [Performance](#performance)
+* [Installation](#installation)
+    * [System Dependencies](#system-dependencies)
+    * [Platform Support](#platform-support)
+* [Getting Started](#getting-started)
+    * [1. Prepare the ISO image](#1-prepare-the-iso-image)
+    * [2. Preview a theme](#2-preview-a-theme)
+* [Commands](#commands)
+    * [`prepare`](#prepare)
+    * [`preview `](#preview-path)
+* [How It Works](#how-it-works)
+* [Known Issues](#known-issues)
+    * [`unaligned pointer`](#unaligned-pointer)
+* [Contributing](#contributing)
+* [License](#license)
+
 ## Features
 
 - Preview a theme
@@ -42,27 +64,85 @@ bun add grubtheme
 Tanto a versão publicada no npm quanto a versão compilada precisam que alguns utilitários estejam instalados para poder
 funcionar corretamente.
 
-#### Linux
-
-Em maquinas Linux voce pode baixar o acervo completo
-
 ```shell
-sudo apt install qemu-system-x86 qemu-system-gui grub-common grub-pc-bin xorriso
+sudo apt install qemu-system-x86 qemu-system-gui grub-common grub-pc-bin grub-efi-amd64-bin xorriso 
 ```
 
-| Package           | Purpose                                                                     |
-|-------------------|-----------------------------------------------------------------------------|
-| `qemu-system-x86` | Provides the x86 QEMU system emulator.                                      |
-| `qemu-system-gui` | Provides graphical display support for QEMU.                                |
-| `grub-common`     | Provides GRUB utilities, including `grub-mkrescue` and `grub-script-check`. |
-| `grub-pc-bin`     | Provides GRUB's BIOS boot images and modules.                               |
-| `xorriso`         | Builds the bootable ISO image used by the CLI.                              |
+| Package              | Purpose                                                                     |
+|----------------------|-----------------------------------------------------------------------------|
+| `qemu-system-x86`    | Provides the x86 QEMU system emulator.                                      |
+| `qemu-system-gui`    | Provides os backends graphical for QEMU.                                    |
+| `grub-common`        | Provides GRUB utilities, including `grub-mkrescue` and `grub-script-check`. |
+| `grub-pc-bin`        | Provides GRUB's BIOS boot images and modules.                               |
+| `grub-efi-amd64-bin` | Provides GRUB's BIOS boot images and modules.                               |
+| `xorriso`            | Builds the bootable ISO image used by the CLI.                              |
+
+> O comando de `preview` precisa apenas dos `qemu-system-x86` e `qemu-system-gui`, os outros pacotes são para o comando
+> de
+> `prepare`.
 
 #### Windows
 
+No Windows você deve conseguir baixar o QEMU pelo [site oficial](https://www.qemu.org/download/), apenas se lembre de
+adicionar a pasta `C:\Program Files\qemu` ao `PATH`
 
+No Windows você também não deve conseguir usar o comando de `prepare` devido ao utilitário `grub-mkrescue` que não
+existe uma versão `.exe` dele, assim você deve baixar a imagem ISO
+no [GitHub Releases](https://github.com/HarukaYamamoto0/grubtheme-cli/releases)
 
 ## Quick Start
+
+### 1. Prepare the ISO image
+
+Before launching your first preview, generate a bootable ISO image:
+
+```shell
+grubtheme prepare
+```
+
+On Linux, the default output path is:
+
+```text
+~/.local/share/grubtheme/grubtheme-preview.iso
+```
+
+This step only needs to be performed once. You can reuse the generated ISO when previewing different themes or changing
+the screen resolution.
+
+Alternatively, download ISO file from the [GitHub Releases](https://github.com/HarukaYamamoto0/grubtheme-cli/releases)
+page.
+
+### 2. Preview a theme
+
+Pass the path to a directory containing a GRUB theme. The `theme.txt` file must be located at the root of that
+directory:
+
+```text
+Stardew-Valley/
+├── theme.txt
+├── background.png
+├── font.pf2
+└── icons/
+```
+
+```shell
+grubtheme preview ~/Downloads/Stardew-Valley
+```
+
+To test the theme at a different resolution:
+
+```shell
+grubtheme preview ~/Downloads/Stardew-Valley --resolution 1280x720
+```
+
+To use a custom or prebuilt ISO rather than the default:
+
+```shell
+grubtheme preview ./Stardew-Valley --iso ./grubtheme-preview.iso
+```
+
+The selected theme is rendered in a virtual GRUB menu. The menu contains sample operating system entries for testing
+purposes; it does not boot operating systems installed on your host.
 
 ## Performance
 
@@ -133,8 +213,9 @@ required.
 
 > [!NOTE]
 > In versions where `grub-script-check` is optional for `preview`, the CLI skips syntax validation if the executable is
-unavailable. Windows users can optionally install the GRUB Windows utilities to enable this check. The `prepare` command
-still requires the GRUB image-building utilities.
+> unavailable. Windows users can optionally install the GRUB Windows utilities to enable this check. The `prepare`
+command
+> still requires the GRUB image-building utilities.
 
 ## Getting Started
 
