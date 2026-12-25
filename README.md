@@ -1,8 +1,15 @@
 ![grubtheme-cli](./.github/assets/banner.svg)
 
-![NPM Version](https://img.shields.io/npm/v/grubtheme.svg?style=flat)
-![NPM Downloads](https://img.shields.io/npm/dy/grubtheme?style=flat)
-![GitHub Issues](https://img.shields.io/github/issues-raw/HarukaYamamoto0/grubtheme-cli?color=green)
+![NPM Version](https://img.shields.io/npm/v/grubtheme?style=flat&logo=npm&label=npm)
+![NPM Downloads](https://img.shields.io/npm/dm/grubtheme?style=flat&logo=npm&label=npm%20downloads)
+![GitHub Issues](https://img.shields.io/github/issues-raw/HarukaYamamoto0/grubtheme-cli?style=flat&logo=github&label=issues&color=green)
+![License](https://img.shields.io/github/license/HarukaYamamoto0/grubtheme-cli?style=flat&label=license)
+![GitHub Release](https://img.shields.io/github/v/release/HarukaYamamoto0/grubtheme-cli?style=flat&logo=github&label=release)
+![GitHub Downloads](https://img.shields.io/github/downloads/HarukaYamamoto0/grubtheme-cli/total?style=flat&logo=github&label=github%20downloads)
+
+![Bun](https://img.shields.io/badge/runtime-Bun-FBF0DF?style=flat&logo=bun)
+![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows-blue?style=flat)
+![QEMU](https://img.shields.io/badge/powered%20by-QEMU-FF6600?style=flat&logo=qemu)
 
 A lightweight command-line tool (CLI) for previewing and testing GRUB2 themes without having to reboot your computer.
 
@@ -71,28 +78,17 @@ To generate the bootable ISO image locally, also install:
 sudo apt install grub-common grub-pc-bin xorriso
 ```
 
-If you need to generate an ISO with 64-bit UEFI boot support, also install:
-
-```shell
-sudo apt install grub-efi-amd64-bin mtools
-```
-
 | Package              | Purpose                                                                     |
 |----------------------|-----------------------------------------------------------------------------|
 | `qemu-system-x86`    | Provides the QEMU system emulator for x86 systems.                          |
 | `qemu-system-gui`    | Provides graphical display backends for QEMU.                               |
 | `grub-common`        | Provides GRUB utilities, including `grub-mkrescue` and `grub-script-check`. |
 | `grub-pc-bin`        | Provides GRUB boot images and modules for legacy BIOS systems.              |
-| `grub-efi-amd64-bin` | Provides GRUB boot images and modules for 64-bit UEFI systems.              |
 | `xorriso`            | Creates the bootable ISO image through `grub-mkrescue`.                     |
-| `mtools`             | Provides utilities used to create the FAT filesystem for EFI boot images.   |
 
 The `preview` command only requires the QEMU packages when a compatible ISO image is already available.
 The remaining packages are used by the `prepare` command to build the ISO image.
 If `grub-script-check` is available, it can also be used to validate GRUB configuration syntax during previews.
-
-Note that generating an ISO with UEFI boot support does not necessarily enable UEFI previews; the virtual machine
-must also be configured to boot using UEFI firmware.
 
 #### Windows
 
