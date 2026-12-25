@@ -1,87 +1,246 @@
-> [!NOTE]
-> This project is still under development.
+![logo](./.github/assets/banner.svg)
 
-A lightweight CLI tool for testing GRUB2 themes without having to reboot your computer.
+![NPM Version](https://img.shields.io/npm/v/grubtheme.svg?style=flat)
+![NPM Downloads](https://img.shields.io/npm/dy/grubtheme?style=flat)
+![GitHub Issues](https://img.shields.io/github/issues-raw/HarukaYamamoto0/grubtheme-cli?color=green)
 
-Unlike conventional virtual machines that run an entire operating system, grubtheme-cli uses a minimal QEMU environment
-that boots directly into GRUB, avoiding the overhead of running a full operating system.
+Uma ferramenta de linha de comando (CLI) leve para visualizar e testar temas do GRUB2 sem precisar reiniciar o
+computador.
+
+Em vez de emular ou reimplementar a interface gráfica do GRUB, o `grubtheme` inicia uma máquina virtual QEMU
+extremamente minimalista
+que carrega diretamente o próprio GRUB. Isso permite testar seus temas utilizando o mecanismo de renderização real do
+GRUB,
+sem a necessidade de carregar um sistema operacional completo ou modificar o gerenciador de inicialização (bootloader)
+instalado em sua máquina.
+
+## Features
+
+- Preview a theme
+- Test themes at different screen resolutions.
+- Usa o GRUB real, não uma engine customizada
+- Sem arquivos adicionais de configuração (é optional)
+- Carregamento automático de fontes `PF2`
+- Run previews without root privileges, loop devices, or mounted disk images.
+
+## Instalação
+
+There are two distributions available:
+
+- A npm package published as [grubtheme](https://www.npmjs.com/package/grubtheme), which requires [Bun](https://bun.sh)
+  at runtime.
+- A standalone compiled binary, available
+  through [GitHub Releases](https://github.com/HarukaYamamoto0/grubtheme-cli/releases), which already includes the Bun
+  runtime.
+
+```shell
+bun add grubtheme
+```
+
+### Dependências necessárias
+
+Tanto a versão publicada no npm quanto a versão compilada precisam que alguns utilitários estejam instalados para poder
+funcionar corretamente.
+
+#### Linux
+
+Em maquinas Linux voce pode baixar o acervo completo
+
+```shell
+sudo apt install qemu-system-x86 qemu-system-gui grub-common grub-pc-bin xorriso
+```
+
+| Package           | Purpose                                                                     |
+|-------------------|-----------------------------------------------------------------------------|
+| `qemu-system-x86` | Provides the x86 QEMU system emulator.                                      |
+| `qemu-system-gui` | Provides graphical display support for QEMU.                                |
+| `grub-common`     | Provides GRUB utilities, including `grub-mkrescue` and `grub-script-check`. |
+| `grub-pc-bin`     | Provides GRUB's BIOS boot images and modules.                               |
+| `xorriso`         | Builds the bootable ISO image used by the CLI.                              |
+
+#### Windows
+
+
+
+## Quick Start
 
 ## Performance
 
-In local testing, the preview environment starts and renders a theme in under one second while using approximately 86 MB
-of host memory.
+The preview environment is designed to minimize resource usage. QEMU runs with a single virtual CPU and 256 MiB of guest
+RAM by default, using hardware acceleration when available and falling back to software emulation.
 
-The preview environment is designed to minimize resource usage, making it suitable even for low-end hardware. Hardware
-acceleration is used when available, with a fallback to software emulation.
+The following results were obtained in local tests on Linux using an Intel Xeon E5-2697 v3:
+
+| Metric                      |  Result |
+|-----------------------------|--------:|
+| Average initialization time |  672 ms |
+| Fastest initialization      |  606 ms |
+| Slowest initialization      |  757 ms |
+| QEMU memory usage (PSS)     | ~88 MiB |
+| Configured guest RAM        | 256 MiB |
+
+Initialization time was measured across 15 runs, from launching QEMU to detecting a GRUB startup marker in the serial
+output. Memory usage was measured across four snapshots using `/proc/<pid>/smaps_rollup`.
+
+These measurements describe the local test environment. The initialization benchmark measures a GRUB serial marker
+rather than the first visible frame, and guest RAM is not the same as host process memory usage.
 
 ## Installation
 
-There are two distributions available: a compiled binary, which can be downloaded from
-the [GitHub Releases](https://github.com/HarukaYamamoto0/grubtheme-cli/releases) page, and an npm package published
-as [grubtheme](https://www.npmjs.com/package/grubtheme).
+There are two distributions available:
+
+- An npm package published as [grubtheme](https://www.npmjs.com/package/grubtheme), which requires [Bun](https://bun.sh)
+  at runtime.
+- A standalone compiled binary, available
+  through [GitHub Releases](https://github.com/HarukaYamamoto0/grubtheme-cli/releases), which already includes the Bun
+  runtime.
 
 | Package Manager | Command                    |
 |-----------------|----------------------------|
 | Bun             | `bun add -g grubtheme`     |
 | npm             | `npm install -g grubtheme` |
 
-> The npm package requires [Bun](https://bun.sh/?utm_source=chatgpt.com) to be installed, even when installed using npm,
-> as the CLI relies on Bun-specific runtime APIs. Alternatively, standalone binaries are available through GitHub
-> Releases and do not require a separate Bun installation.
+The npm package requires Bun even when installed through npm. Make sure `bun` is available in your `PATH`.
 
 ### System Dependencies
 
-The project relies on several system utilities to create disk images and run virtual machines. Some of these
-dependencies may already be installed by default, while others must be installed separately, regardless of the
-chosen distribution method.
+The CLI depends on external system utilities. These are required separately from the Bun runtime, regardless of how the
+CLI is installed.
 
-On Debian-based distributions, such as Ubuntu and Linux Mint, you can install the required dependencies using:
+On Debian-based distributions, such as Ubuntu and Linux Mint:
 
 ```shell
 sudo apt install qemu-system-x86 qemu-system-gui grub-common grub-pc-bin xorriso
 ```
 
-## Usage
+| Package           | Purpose                                                                     |
+|-------------------|-----------------------------------------------------------------------------|
+| `qemu-system-x86` | Provides the x86 QEMU system emulator.                                      |
+| `qemu-system-gui` | Provides graphical display support for QEMU.                                |
+| `grub-common`     | Provides GRUB utilities, including `grub-mkrescue` and `grub-script-check`. |
+| `grub-pc-bin`     | Provides GRUB's BIOS boot images and modules.                               |
+| `xorriso`         | Builds the bootable ISO image used by the CLI.                              |
 
-First, you need the ISO image used by the CLI. You can generate it using the command below or, if you are running
-on a system such as Windows, download a prebuilt ISO image from the
-[GitHub Releases](https://github.com/HarukaYamamoto0/grubtheme-cli/releases) page.
+Only QEMU with compatible graphical display support is required to run a preview using a prepared ISO, provided syntax
+checking is optional in the CLI version being used. The GRUB utilities and `xorriso` are used to generate the ISO
+locally.
+
+### Platform Support
+
+Linux is the primary development and testing platform. Windows support is under development and has not yet been fully
+validated. A prebuilt ISO removes the need to generate one on Windows, but a compatible QEMU installation is still
+required.
+
+> [!NOTE]
+> In versions where `grub-script-check` is optional for `preview`, the CLI skips syntax validation if the executable is
+unavailable. Windows users can optionally install the GRUB Windows utilities to enable this check. The `prepare` command
+still requires the GRUB image-building utilities.
+
+## Getting Started
+
+### 1. Prepare the ISO image
+
+Before launching your first preview, generate a bootable ISO image:
 
 ```shell
 grubtheme prepare
 ```
 
-This creates an ISO image at `~/.local/share/grubtheme/grubtheme-preview.iso`.
+On Linux, the default output path is:
 
-Now, launch QEMU by specifying the directory containing your GRUB2 theme. You can also optionally specify the screen
-resolution that GRUB will use.
+```text
+~/.local/share/grubtheme/grubtheme-preview.iso
+```
+
+This step only needs to be performed once. You can reuse the generated ISO when previewing different themes or changing
+the screen resolution.
+
+Alternatively, download `grubtheme-preview.iso` from
+the [GitHub Releases](https://github.com/HarukaYamamoto0/grubtheme-cli/releases) page. Prefer the ISO corresponding to
+your installed CLI version.
+
+### 2. Preview a theme
+
+Pass the path to a directory containing a GRUB theme. The `theme.txt` file must be located at the root of that
+directory:
+
+```text
+Stardew-Valley/
+├── theme.txt
+├── background.png
+├── font.pf2
+└── icons/
+```
+
+```shell
+grubtheme preview ~/Downloads/Stardew-Valley
+```
+
+To test the theme at a different resolution:
 
 ```shell
 grubtheme preview ~/Downloads/Stardew-Valley --resolution 1280x720
 ```
 
-> If you are running on a non-Linux system, you will need to specify the `--iso path/to/iso` option to tell the CLI
-> where to find the downloaded ISO image.
+To use a custom or prebuilt ISO rather than the default:
 
-This launches QEMU and boots directly into GRUB, allowing you to preview and test your themes without rebooting your
-computer.
+```shell
+grubtheme preview ./Stardew-Valley --iso ./grubtheme-preview.iso
+```
 
-Once the initial setup is complete, you only need to use the `preview` command with the path to the theme you want to
-test.
+The selected theme is rendered in a virtual GRUB menu. The menu contains sample operating system entries for testing
+purposes; it does not boot operating systems installed on your host.
+
+## Commands
+
+### `prepare`
+
+Creates a bootable ISO containing GRUB and its bootstrap configuration.
+
+| Option                | Description                                           |
+|-----------------------|-------------------------------------------------------|
+| `-o, --output <path>` | Writes the ISO to a custom path.                      |
+| `-s, --source <path>` | Uses an existing directory as the source for the ISO. |
+| `-v, --verbose`       | Enables verbose logging.                              |
+
+### `preview <path>`
+
+Launches the preview environment using the specified theme directory.
+
+| Option                          | Description                               |
+|---------------------------------|-------------------------------------------|
+| `-i, --iso <path>`              | Uses a specific prepared ISO image.       |
+| `-c, --config <path>`           | Uses a custom GRUB session configuration. |
+| `-r, --resolution <resolution>` | Sets the requested video resolution.      |
+| `-s, --serial <path>`           | Sets the QEMU serial output file.         |
+| `-v, --verbose`                 | Enables verbose logging.                  |
+
+For the complete list of options available in your installed version:
+
+```shell
+grubtheme prepare --help
+grubtheme preview --help
+```
 
 ## How It Works
 
-The underlying architecture and implementation details are documented in [how-it-works.md](./how-it-works.md).
+The preview environment consists of three independent inputs:
 
-## Contributing
+1. A **bootable ISO** containing GRUB and its bootstrap configuration, generated with `grub-mkrescue` or downloaded from
+   a release.
+2. A **theme disk**, which exposes the selected directory as a read-only FAT filesystem using QEMU's virtual FAT
+   (`vvfat`) driver.
+3. A **session disk**, which exposes a generated `session.cfg` containing settings specific to the current preview, such
+   as the requested video resolution and font-loading commands.
 
-Contributions are always welcome!
+Both FAT disks are connected to the virtual machine through VirtIO block devices. GRUB reads the session configuration,
+locates the theme and renders it using its own graphical interface. This makes it possible to change the theme or
+session settings without rebuilding the ISO.
 
-Even if the project appears inactive from time to time, as long as I'm still around, I'll gladly review any issues or
-pull requests you open.
+Close the preview before editing the directories exposed to QEMU. The virtual FAT driver is not intended to provide live
+synchronization.
 
-There are several TODO comments scattered throughout the codebase, most of which
-cover fairly small, well-defined tasks. You could start with those if you'd like.
+For a more detailed explanation of the architecture, see [how-it-works.md](./how-it-works.md).
 
 ## Known Issues
 
@@ -92,11 +251,26 @@ unaligned pointer 0x50e00028
 Aborted. Press any key to exit.
 ```
 
-This error typically occurs when GRUB attempts to load a corrupted or incompatible font file used by the theme.
+This error has been observed when GRUB loads certain PF2 font files, including fonts named `Heiti` and `Xiangsu` found
+in themes available online. An incompatible or corrupted font is a possible cause.
 
-The issue has been observed with certain fonts, such as `Heiti` and `Xiangsu`, obtained from GRUB themes available
-online.
+If you encounter this error, try temporarily removing or replacing the suspected font and run the preview again with
+verbose logging and serial output enabled:
+
+```shell
+grubtheme preview ./my-theme --verbose --serial ./grub-debug.log
+```
+
+## Contributing
+
+Contributions are always welcome!
+
+The `development` branch is where new features and fixes are developed. If you are interested in contributing, several
+TODO comments throughout the codebase describe small, well-defined tasks that may be a good starting point.
+
+Even if the project appears inactive from time to time, feel free to open an issue or pull request. I'll review them
+whenever I can.
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](./LICENSE) file for details.
+This project is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
